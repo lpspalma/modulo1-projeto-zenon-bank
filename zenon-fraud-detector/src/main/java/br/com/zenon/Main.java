@@ -3,31 +3,22 @@ package br.com.zenon;
 import br.com.zenon.model.Customer;
 import br.com.zenon.model.Transaction;
 import br.com.zenon.model.TransactionType;
+import br.com.zenon.services.TransactionIngestor;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.Path;
+import java.util.List;
 
 public class Main {
-    static void main() {
-        var T1 = new Transaction(
-                1,
-                TransactionType.PAYMENT,
-                new BigDecimal("9839.64"),
-                new Customer("C1231006815", new BigDecimal("170136.0"), new BigDecimal("160296.36")),
-                new Customer("M1979787155", new BigDecimal("0.0"), new BigDecimal("0.0")),
-                false,
-                false
-        );
-        var T2 = new Transaction(
-                743,
-                TransactionType.CASH_OUT,
-                new BigDecimal("850002.52"),
-                new Customer("C1280323807", new BigDecimal("850002.52"), new BigDecimal("0.0")),
-                new Customer("C873221189", new BigDecimal("6510099.11"), new BigDecimal("7360101.63")),
-                true,
-                false
-        );
-        IO.println(T1);
-        IO.println(T2);
+    static void main() throws IOException {
+        TransactionIngestor transactionIngestor = new TransactionIngestor();
+        List<Transaction> transactions =
+                transactionIngestor.getTransactions(
+                        Path.of("zenon-fraud-detector","data","archive","PS_20174392719_1491204439457_log.csv"),
+                        1000);
+        transactions.stream().limit(10).forEach(System.out::println);
+        IO.println(transactions.size());
 
     }
 }
